@@ -10,13 +10,11 @@ class AuthService extends ChangeNotifier {
   String? _demoOtp; // Generated OTP for demo mode
 
   User? get user => _user;
-  String? get uid => _isDemoMode && _demoUid != null ? _demoUid : _user?.uid;
-  bool get isLoggedIn => _isDemoMode ? _demoUid != null : _user != null;
+  String? get uid => isTestMode && _demoUid != null ? _demoUid : _user?.uid;
+  bool get isLoggedIn => isTestMode ? _demoUid != null : _user != null;
 
-  // ── Demo mode ─────────────────────────────────────────────────────────────
-  // Set to true when Firebase phone auth is not set up (e.g., no reCAPTCHA/
-  // SHA-1 configured). In production, set this to false.
-  static const bool _isDemoMode = true;
+  // ── Test mode ─────────────────────────────────────────────────────────────
+  static const bool isTestMode = true;
 
   AuthService() {
     _auth.authStateChanges().listen((User? user) {
@@ -32,11 +30,11 @@ class AuthService extends ChangeNotifier {
     required void Function(String verificationId) onCodeSent,
     required void Function(String error) onError,
   }) async {
-    if (_isDemoMode) {
-      // Generate a random 6-digit OTP for demo
-      _demoOtp = _generateDemoOtp();
-      _verificationId = 'demo-verification-id-${phone}';
-      debugPrint('📱 [DEMO] OTP for +91$phone is: $_demoOtp');
+    if (isTestMode) {
+      // Test Mode: Skip actual OTP sending
+      _demoOtp = "123456";
+      _verificationId = 'test-verification-id-$phone';
+      debugPrint('📱 [TEST MODE] Use OTP: $_demoOtp');
       onCodeSent(_verificationId!);
       return null;
     }
@@ -83,15 +81,14 @@ class AuthService extends ChangeNotifier {
   Future<String?> signInWithOtp(String otp) async {
     if (otp.length != 6) return 'Enter a valid 6-digit OTP';
 
-    if (_isDemoMode) {
-      if (_verificationId == null) return 'OTP expired. Please request a new one.';
-      if (_demoOtp == null || otp != _demoOtp) {
-        return 'Invalid OTP. Please try again.';
+    if (isTestMode) {
+      if (otp == "123456") {
+        _demoUid = 'test_user_${_verificationId?.split('-').last ?? "123"}';
+        notifyListeners();
+        return null;
+      } else {
+        return 'Invalid OTP';
       }
-      // Success — extract phone from verificationId
-      _demoUid = 'demo_user_${_verificationId!.split('-').last}';
-      notifyListeners();
-      return null;
     }
 
     if (_verificationId == null) return 'OTP expired. Please request a new one.';
@@ -127,7 +124,7 @@ class AuthService extends ChangeNotifier {
     _demoUid = null;
     _verificationId = null;
     _demoOtp = null;
-    if (!_isDemoMode) await _auth.signOut();
+    if (!isTestMode) await _auth.signOut();
     notifyListeners();
   }
 

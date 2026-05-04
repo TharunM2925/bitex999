@@ -646,6 +646,19 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
         ),
         SizedBox(height: R.hp(2.5)),
+        if (AuthService.isTestMode)
+          Padding(
+            padding: EdgeInsets.only(bottom: R.hp(1.5)),
+            child: Text(
+              'Test Mode: Use OTP 123456',
+              style: TextStyle(
+                fontSize: R.sp(3.5),
+                color: Colors.blue.shade700,
+                fontWeight: FontWeight.bold,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
         if (!_otpSent)
           SizedBox(
             height: R.hp(7.5),
@@ -658,7 +671,7 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
               ),
               child: _sendingOtp
                   ? const CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5)
-                  : Text('Send OTP', style: TextStyle(fontSize: R.sp(4.5), fontWeight: FontWeight.bold)),
+                  : Text(AuthService.isTestMode ? 'Login with Test Mode' : 'Send OTP', style: TextStyle(fontSize: R.sp(4.5), fontWeight: FontWeight.bold)),
             ),
           ),
         // OTP section — animated slide-down
