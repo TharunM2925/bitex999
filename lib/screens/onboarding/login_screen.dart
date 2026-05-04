@@ -28,25 +28,30 @@ class RoleSelectorScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: R.wp(6.0), vertical: R.hp(4.0)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: R.hp(2.0)),
-              Text('Welcome!', style: TextStyle(fontSize: R.sp(8.0), fontWeight: FontWeight.bold)),
-              SizedBox(height: R.hp(1.0)),
-              Text(
-                'How would you like to continue?',
-                style: TextStyle(fontSize: R.sp(4.0), color: Colors.grey.shade600),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 500),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: R.wp(6.0), vertical: R.hp(4.0)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: R.hp(2.0)),
+                  Text('Welcome!', style: TextStyle(fontSize: R.sp(8.0), fontWeight: FontWeight.bold)),
+                  SizedBox(height: R.hp(1.0)),
+                  Text(
+                    'How would you like to continue?',
+                    style: TextStyle(fontSize: R.sp(4.0), color: Colors.grey.shade600),
+                  ),
+                  SizedBox(height: R.hp(4.0)),
+                  _RoleCard(role: UserRole.customer, color: Colors.orange),
+                  SizedBox(height: R.hp(2.0)),
+                  _RoleCard(role: UserRole.restaurantPartner, color: Colors.green),
+                  SizedBox(height: R.hp(2.0)),
+                  _RoleCard(role: UserRole.deliveryAgent, color: Colors.blue),
+                ],
               ),
-              SizedBox(height: R.hp(4.0)),
-              _RoleCard(role: UserRole.customer, color: Colors.orange),
-              SizedBox(height: R.hp(2.0)),
-              _RoleCard(role: UserRole.restaurantPartner, color: Colors.green),
-              SizedBox(height: R.hp(2.0)),
-              _RoleCard(role: UserRole.deliveryAgent, color: Colors.blue),
-            ],
+            ),
           ),
         ),
       ),
@@ -393,19 +398,45 @@ class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin
     }
   }
 
-  // ─────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
     R.init(context);
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isDesktop = screenWidth > 600;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF5F5F5), // Light grey background
       resizeToAvoidBottomInset: true,
       body: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         child: Column(
           children: [
-            _buildHeader(),
-            _buildFormCard(),
+            _buildHeader(), // Full width hero banner
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 500),
+                child: Container(
+                  margin: EdgeInsets.all(isDesktop ? R.wp(4.0) : 0),
+                  decoration: isDesktop ? BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 20,
+                        spreadRadius: 2,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ) : const BoxDecoration(color: Colors.white),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(isDesktop ? 16 : 0),
+                    child: _buildFormCard(),
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: R.hp(4.0)),
           ],
         ),
       ),

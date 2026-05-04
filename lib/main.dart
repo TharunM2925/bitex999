@@ -39,18 +39,11 @@ class Bitex99App extends StatelessWidget {
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, child) {
           return MaterialApp(
-            title: 'Bitex99 Preview',
+            title: 'Bitex99',
             debugShowCheckedModeBanner: false,
-            theme: ThemeData.dark(),
-            home: PhoneFrameWrapper(
-              child: MaterialApp(
-                title: 'Bitex99',
-                debugShowCheckedModeBanner: false,
-                theme: themeProvider.currentThemeData,
-                darkTheme: AppTheme.darkTheme,
-                home: const SplashScreen(),
-              ),
-            ),
+            theme: themeProvider.currentThemeData,
+            darkTheme: AppTheme.darkTheme,
+            home: const SplashScreen(),
           );
         },
       ),
