@@ -1,0 +1,75 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# render.yaml  –  Bitex99 Backend  (FastAPI + PostgreSQL + Redis)
+# Deploy: connect repo in Render dashboard → "New Blueprint" → pick this file
+# ─────────────────────────────────────────────────────────────────────────────
+
+databases:
+  - name: bitex99-db
+    databaseName: zomato_db
+    user: zomato_user
+    plan: free          # upgrade to starter ($7/mo) for persistent storage
+
+services:
+  # ── FastAPI Web Service ────────────────────────────────────────────────────
+  - type: web
+    name: bitex99-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free          # upgrade to starter ($7/mo) for always-on
+    region: singapore   # closest to India; change to ohio/frankfurt if needed
+    healthCheckPath: /api/v1/health
+
+    envVars:
+      # ── Database (auto-linked from managed DB above) ─────────────────────
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bitex99-db
+          property: connectionString
+
+      # ── Redis  (Render managed Redis — free tier) ────────────────────────
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: bitex99-redis
+          property: connectionString
+
+      # ── App ──────────────────────────────────────────────────────────────
+      - key: APP_NAME
+        value: Bitex99 API
+      - key: APP_VERSION
+        value: "1.0.0"
+      - key: DEBUG
+        value: "false"
+
+      # ── JWT  (set these as SECRET in Render dashboard) ───────────────────
+      - key: SECRET_KEY
+        generateValue: true   # Render auto-generates a secure random string
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "30"
+      - key: REFRESH_TOKEN_EXPIRE_DAYS
+        value: "7"
+
+      # ── OTP ──────────────────────────────────────────────────────────────
+      - key: OTP_LENGTH
+        value: "6"
+      - key: OTP_TTL_SECONDS
+        value: "300"
+      - key: OTP_MAX_ATTEMPTS
+        value: "3"
+      - key: OTP_RATE_LIMIT_MAX
+        value: "5"
+      - key: OTP_RATE_LIMIT_WINDOW
+        value: "300"
+
+      # ── CORS  (add your Netlify/Vercel URL after first deploy) ───────────
+      # Format: ["https://your-app.netlify.app","https://your-custom-domain.com"]
+      - key: CORS_ORIGINS
+        value: '["https://bitex99.netlify.app","http://localhost:8080","http://localhost:3000"]'
+
+  # ── Managed Redis ─────────────────────────────────────────────────────────
+  - type: redis
+    name: bitex99-redis
+    plan: free
+    maxmemoryPolicy: allkeys-lru
